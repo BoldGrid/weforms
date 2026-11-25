@@ -320,7 +320,7 @@ class WeForms_Upload_Authorization_Test extends WP_UnitTestCase {
 	/**
 	 * A field without `max_size` accepts files up to the default limit only.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -374,7 +374,7 @@ class WeForms_Upload_Authorization_Test extends WP_UnitTestCase {
 	/**
 	 * A non-numeric size limit fails closed.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */

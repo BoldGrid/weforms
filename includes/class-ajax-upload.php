@@ -10,7 +10,7 @@ class WeForms_Ajax_Upload {
     /**
      * Whether the shared upload request is for a weForms form.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @var bool
      */
@@ -71,7 +71,7 @@ class WeForms_Ajax_Upload {
      *
      * Runs before the WPUF handler. Uploads for WPUF's own forms are left alone.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @return void
      */

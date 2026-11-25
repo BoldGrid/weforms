@@ -572,7 +572,7 @@ class WeForms_Notification {
          *
          * Allows custom templating snippets and field logic.
          *
-         * @since X.X.X
+         * @since 1.6.30
          *
          * @param string $text     The text with field tags replaced.
          * @param int    $entry_id The entry ID.
@@ -589,7 +589,7 @@ class WeForms_Notification {
      * its name is one of the field's configured options and its submitted quantity (when present) is at least 1.
      * The names come from the form's options, never from the submitted value.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @param int    $entry_id The entry ID.
      * @param string $meta_key The multiple product field's meta name.

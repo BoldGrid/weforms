@@ -12,14 +12,14 @@
  * saved as private attachments. Their URLs point to a download handler that
  * checks access before streaming the file.
  *
- * @since X.X.X
+ * @since 1.6.30
  */
 class WeForms_Upload_Protection {
 
 	/**
 	 * Directory under the uploads base directory.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -28,7 +28,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Attachment meta key marking a protected upload.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -37,7 +37,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * AJAX action for the download handler.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Option set once legacy uploads have been made private.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -55,7 +55,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Option set once legacy upload files have been moved.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -64,7 +64,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Attachment meta key for a legacy file that could not be moved.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var string
 	 */
@@ -75,7 +75,7 @@ class WeForms_Upload_Protection {
 	 *
 	 * Users who can manage entries can still open the file after that.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var int
 	 */
@@ -84,7 +84,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Nesting depth of begin_signed_urls() calls.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @var int
 	 */
@@ -93,7 +93,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Register hooks.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 */
 	public function __construct() {
 		\add_filter( 'wp_get_attachment_url', array( __CLASS__, 'filter_attachment_url' ), 10, 2 );
@@ -113,7 +113,7 @@ class WeForms_Upload_Protection {
 	 * cannot manage_options are skipped so only an administrator's screen
 	 * load does the work.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -131,7 +131,7 @@ class WeForms_Upload_Protection {
 	 *
 	 * Used while rendering notifications for recipients who are not logged in.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -142,7 +142,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Stop signing attachment URLs.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -153,7 +153,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Route uploads made until end() into the protected directory.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -168,7 +168,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Stop routing uploads into the protected directory.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -184,7 +184,7 @@ class WeForms_Upload_Protection {
 	 * The base directory is left alone so the stored relative path still
 	 * resolves through get_attached_file() after the filter is removed.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param array $uploads Upload directory data.
 	 *
@@ -203,7 +203,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Replace the client file name with a random one, keeping the extension.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param array $file Upload data from $_FILES or a sideload.
 	 *
@@ -222,7 +222,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Absolute path of the protected directory.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return string Empty string when uploads are unavailable.
 	 */
@@ -239,7 +239,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Create the protected directory and its deny rules.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return bool Whether the directory and deny rules exist.
 	 */
@@ -277,7 +277,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Make a new form upload private and mark it for the download handler.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int    $attach_id     Attachment ID.
 	 * @param string $original_name Optional client file name to use as the title.
@@ -318,7 +318,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Whether the attachment is stored in the protected directory.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $attach_id Attachment ID.
 	 *
@@ -333,7 +333,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Download handler URL for a protected upload.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int    $attach_id Attachment ID.
 	 * @param string $file      Optional image size file name.
@@ -366,7 +366,7 @@ class WeForms_Upload_Protection {
 	 * Protected uploads get a signed link so recipients who are not logged in
 	 * can still open the file.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $attach_id Attachment ID.
 	 *
@@ -383,7 +383,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Signature for a no-login link to one attachment.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $attach_id Attachment ID.
 	 * @param int $expires   Unix time the link stops working.
@@ -397,7 +397,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Whether the current request may read a protected upload.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int    $attach_id Attachment ID.
 	 * @param string $key       Signed key from a notification link.
@@ -439,7 +439,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Absolute path of the original file or one of its image sizes.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int    $attach_id Attachment ID.
 	 * @param string $file      Optional image size file name.
@@ -490,7 +490,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Use the download handler for protected upload URLs.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param string $url       Attachment URL.
 	 * @param int    $attach_id Attachment ID.
@@ -507,7 +507,7 @@ class WeForms_Upload_Protection {
 	 * Core builds size URLs by swapping the file name at the end of the
 	 * attachment URL, which does not work for a query-string URL.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param array|false  $out       Short-circuit value.
 	 * @param int          $attach_id Attachment ID.
@@ -550,7 +550,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Drop srcset for protected uploads; core would build public URLs.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param array|false $sources       Srcset sources.
 	 * @param array       $size_array    Width and height.
@@ -567,7 +567,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Point Media Library size URLs of protected uploads at the handler.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param array   $response   Attachment data for JS.
 	 * @param WP_Post $attachment Attachment post.
@@ -597,7 +597,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Stream a protected upload after the access check.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @return void
 	 */
@@ -645,7 +645,7 @@ class WeForms_Upload_Protection {
 	 * weForms form are then moved by migrate_legacy_files(). Updated rows
 	 * leave the query, so the next call picks up where this one stopped.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $limit Attachments per call.
 	 *
@@ -693,7 +693,7 @@ class WeForms_Upload_Protection {
 	 * Only attachments tied to a weForms entry or form are moved. Links to the
 	 * old public path stop working; entry screens use the handler URL.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $limit Attachments per batch.
 	 *
@@ -722,7 +722,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Move one batch of earlier form uploads.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $limit Attachments per batch.
 	 *
@@ -762,7 +762,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Move one attachment and its image sizes into protected storage.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param int $attach_id Attachment ID.
 	 *
@@ -874,7 +874,7 @@ class WeForms_Upload_Protection {
 	/**
 	 * Lower-case extension of a file name, with the leading dot.
 	 *
-	 * @since X.X.X
+	 * @since 1.6.30
 	 *
 	 * @param string $file File name or path.
 	 *

@@ -28,7 +28,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
      * capped by wp_max_upload_size(), so a missing value never means
      * "no limit".
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @var int
      */
@@ -395,7 +395,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
      *
      * Fields nested in columns are included. An unknown ID does not match.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @param int $form_id  Form ID.
      * @param int $field_id Field ID.
@@ -457,7 +457,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
     /**
      * Parameters that would edit an existing attachment.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @return string[]
      */
@@ -468,7 +468,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
     /**
      * Reject a create request that carries attachment-update parameters.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @param WP_REST_Request $request Request.
      *
@@ -491,7 +491,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
     /**
      * Media request that contains only the uploaded file.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @param WP_REST_Request $request Upload request.
      *
@@ -514,7 +514,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
     /**
      * Whether the current user may delete this form attachment.
      *
-     * @since X.X.X
+     * @since 1.6.30
      *
      * @param WP_REST_Request $request Request.
      *
