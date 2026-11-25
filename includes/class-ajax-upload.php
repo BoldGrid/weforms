@@ -18,6 +18,9 @@ class WeForms_Ajax_Upload {
 
     public function __construct() {
         add_action( 'add_attachment', [ $this, 'register_attachment_from_upload_request' ] );
+        add_filter( 'wp_handle_upload_prefilter', [ $this, 'reject_unverified_weforms_upload' ], 0 );
+        add_action( 'wp_ajax_wpuf_upload_file', [ $this, 'guard_weforms_upload' ], 0 );
+        add_action( 'wp_ajax_nopriv_wpuf_upload_file', [ $this, 'guard_weforms_upload' ], 0 );
 
         // let WPUF handle the upload if installed
         if ( class_exists( 'WPUF_Upload' ) ) {
@@ -89,6 +92,83 @@ class WeForms_Ajax_Upload {
     }
 
     /**
+     * Stop a weForms upload that has not passed the field policy.
+     *
+     * Runs before WPUF when that plugin owns the handler.
+     *
+     * @since 1.6.30
+     *
+     * @return void
+     */
+    public function guard_weforms_upload() {
+        $nonce    = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
+        $verified = wp_verify_nonce( $nonce, 'wpuf-upload-nonce' ) || wp_verify_nonce( $nonce, 'wpuf_nonce' );
+        $form_id  = isset( $_POST['form_id'] ) ? absint( wp_unslash( $_POST['form_id'] ) ) : 0;
+
+        if ( ! weforms_upload_targets_weforms_form( $form_id ) ) {
+            return;
+        }
+
+        if ( ! $verified ) {
+            echo 'error';
+            exit;
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The path is authorized before anything is stored.
+        $file   = isset( $_FILES['wpuf_file'] ) && is_array( $_FILES['wpuf_file'] ) ? $_FILES['wpuf_file'] : array();
+        $name   = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
+        $result = weforms_authorize_upload( $form_id, array( 'name' => $name ), $file );
+
+        if ( is_wp_error( $result ) ) {
+            echo 'error';
+            exit;
+        }
+    }
+
+    /**
+     * Reject a weForms file before WordPress stores it.
+     *
+     * @since 1.6.30
+     *
+     * @param array $file Upload array.
+     *
+     * @return array
+     */
+    public function reject_unverified_weforms_upload( $file ) {
+        $nonce    = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
+        $verified = wp_verify_nonce( $nonce, 'wpuf-upload-nonce' ) || wp_verify_nonce( $nonce, 'wpuf_nonce' );
+        $form_id  = isset( $_POST['form_id'] ) ? absint( wp_unslash( $_POST['form_id'] ) ) : 0;
+
+        if ( ! $form_id && isset( $GLOBALS['weforms_upload_form_id'] ) ) {
+            $form_id = absint( $GLOBALS['weforms_upload_form_id'] );
+        }
+
+        if ( ! weforms_upload_targets_weforms_form( $form_id ) ) {
+            return $file;
+        }
+
+        if ( ! $verified && ! isset( $GLOBALS['weforms_upload_form_id'] ) ) {
+            $file['error'] = __( 'Upload could not be accepted.', 'weforms' );
+
+            return $file;
+        }
+
+        if ( isset( $GLOBALS['weforms_upload_field_name'] ) ) {
+            $name = sanitize_key( (string) $GLOBALS['weforms_upload_field_name'] );
+        } else {
+            $name = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
+        }
+
+        $result = weforms_authorize_upload( $form_id, array( 'name' => $name ), $file );
+
+        if ( is_wp_error( $result ) ) {
+            $file['error'] = __( 'Upload could not be accepted.', 'weforms' );
+        }
+
+        return $file;
+    }
+
+    /**
      * Validate if it's coming from WordPress with a valid nonce
      *
      * @return void
@@ -124,15 +204,24 @@ class WeForms_Ajax_Upload {
         }
 
 
-        $file = isset( $_FILES['wpuf_file'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_FILES['wpuf_file'] ) ) : [];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The path is authorized before anything is stored.
+        $file       = isset( $_FILES['wpuf_file'] ) && is_array( $_FILES['wpuf_file'] ) ? $_FILES['wpuf_file'] : array();
+        $field_name = isset( $_REQUEST['type'] ) ? sanitize_key( wp_unslash( $_REQUEST['type'] ) ) : '';
 
         $upload = array(
-             'name'     => isset( $file['name'] ) ? $file['name'] : '',
-             'type'     => isset( $file['type'] ) ? $file['type'] : '',
+             'name'     => isset( $file['name'] ) ? sanitize_file_name( wp_unslash( $file['name'] ) ) : '',
+             'type'     => isset( $file['type'] ) ? sanitize_mime_type( wp_unslash( $file['type'] ) ) : '',
              'tmp_name' => isset( $file['tmp_name'] ) ? $file['tmp_name'] : '',
-             'error'    => isset( $file['error'] ) ? $file['error'] : '',
-             'size'     => isset( $file['size'] ) ? $file['size'] : '',
+             'error'    => isset( $file['error'] ) ? absint( $file['error'] ) : 0,
+             'size'     => isset( $file['size'] ) ? absint( $file['size'] ) : 0,
          );
+
+        $authorized = weforms_authorize_upload( $form_id, array( 'name' => $field_name ), $upload );
+
+        if ( is_wp_error( $authorized ) ) {
+            echo 'error';
+            exit;
+        }
 
         // $upload = array(
         //     'name'     => isset( $_FILES['wpuf_file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['wpuf_file']['name'] ) ) : '',

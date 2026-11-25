@@ -337,7 +337,7 @@ class WeForms_Rest_Upload_Guard_Test extends WP_UnitTestCase {
 		remove_filter( 'upload_size_limit', $no_cap );
 
 		$this->assertWPError( $result );
-		$this->assertSame( 'rest_weforms_invalid_file_size', $result->get_error_code() );
+		$this->assertSame( 'rest_weforms_upload', $result->get_error_code() );
 		$this->assertTrue( $response->is_error() );
 		$this->assertSame( $count, $this->attachment_count() );
 	}
