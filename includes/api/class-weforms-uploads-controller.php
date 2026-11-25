@@ -228,7 +228,15 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
 
         $endpoints             = $wp_rest_server->get_routes();
         $attachment_controller = $endpoints['/wp/v2/media'][0]['callback'][0];
-        $attachment_response   = $attachment_controller->create_item( $this->request_for_new_attachment( $request ) );
+        $files                 = $request->get_file_params();
+
+        WeForms_Upload_Protection::begin();
+
+        try {
+            $attachment_response = $attachment_controller->create_item( $this->request_for_new_attachment( $request ) );
+        } finally {
+            WeForms_Upload_Protection::end();
+        }
 
         if ( \is_wp_error( $attachment_response ) ) {
             return $attachment_response;
@@ -237,6 +245,7 @@ class Weforms_Upload_Controller extends Weforms_REST_Controller {
         if ( !empty( $attachment_response->data['id'] ) ) {
             $form_id  = $request->get_param( 'form_id' );
 
+            WeForms_Upload_Protection::protect( $attachment_response->data['id'], (string) $files['file']['name'] );
             update_post_meta( $attachment_response->data['id'], 'attachment_form_id', $form_id );
             weforms_register_uploaded_attachment( $attachment_response->data['id'] );
 

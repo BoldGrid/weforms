@@ -541,7 +541,9 @@ class WeForms_Rest_Upload_Guard_Test extends WP_UnitTestCase {
 
 		$this->assertInstanceOf( 'WP_Post', $created );
 		$this->assertSame( 'attachment', $created->post_type );
-		$this->assertSame( 'inherit', $created->post_status );
+		$this->assertSame( 'private', $created->post_status );
+		$this->assertTrue( WeForms_Upload_Protection::is_protected( $new_id ) );
+		$this->assertStringStartsWith( WeForms_Upload_Protection::get_base_dir() . '/', get_attached_file( $new_id ) );
 		$this->assertSame( 0, (int) $created->post_parent );
 		$this->assertSame( $this->subscriber_id, (int) $created->post_author );
 		$this->assertSame( (string) $form_id, (string) get_post_meta( $new_id, 'attachment_form_id', true ) );

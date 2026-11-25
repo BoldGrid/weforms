@@ -7,11 +7,23 @@
  */
 class WeForms_Ajax_Upload {
 
+    /**
+     * Whether the shared upload request is for a weForms form.
+     *
+     * @since X.X.X
+     *
+     * @var bool
+     */
+    private $protect_shared_upload = false;
+
     public function __construct() {
         add_action( 'add_attachment', [ $this, 'register_attachment_from_upload_request' ] );
 
         // let WPUF handle the upload if installed
         if ( class_exists( 'WPUF_Upload' ) ) {
+            add_action( 'wp_ajax_wpuf_upload_file', [ $this, 'protect_shared_upload_request' ], 0 );
+            add_action( 'wp_ajax_nopriv_wpuf_upload_file', [ $this, 'protect_shared_upload_request' ], 0 );
+
             return;
         }
 
@@ -42,6 +54,38 @@ class WeForms_Ajax_Upload {
         }
 
         weforms_register_uploaded_attachment( $attach_id );
+
+        if ( $this->protect_shared_upload ) {
+            $this->protect_shared_upload = false;
+
+            WeForms_Upload_Protection::end();
+            WeForms_Upload_Protection::protect( $attach_id );
+        }
+    }
+
+    /**
+     * Store a WPUF-handled upload for a weForms form in protected storage.
+     *
+     * Runs before the WPUF handler. Uploads for WPUF's own forms are left alone.
+     *
+     * @since X.X.X
+     *
+     * @return void
+     */
+    public function protect_shared_upload_request() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only selects storage; the upload handler verifies the nonce.
+        $form_id = isset( $_POST['form_id'] ) && is_scalar( $_POST['form_id'] ) ? absint( $_POST['form_id'] ) : 0;
+
+        if ( ! $form_id || 'wpuf_contact_form' !== get_post_type( $form_id ) ) {
+            return;
+        }
+
+        $this->protect_shared_upload = true;
+
+        WeForms_Upload_Protection::begin();
+
+        add_action( 'wp_ajax_wpuf_upload_file', [ 'WeForms_Upload_Protection', 'end' ], PHP_INT_MAX );
+        add_action( 'wp_ajax_nopriv_wpuf_upload_file', [ 'WeForms_Upload_Protection', 'end' ], PHP_INT_MAX );
     }
 
     /**
@@ -147,7 +191,13 @@ class WeForms_Ajax_Upload {
      * @return bool|int attachment id on success, bool false instead
      */
     public function handle_upload( $upload_data ) {
-        $uploaded_file = wp_handle_upload( $upload_data, ['test_form' => false] );
+        WeForms_Upload_Protection::begin();
+
+        try {
+            $uploaded_file = wp_handle_upload( $upload_data, ['test_form' => false] );
+        } finally {
+            WeForms_Upload_Protection::end();
+        }
 
         // If the wp_handle_upload call returned a local path for the image
         if ( isset( $uploaded_file['file'] ) ) {
@@ -159,7 +209,7 @@ class WeForms_Ajax_Upload {
                 'post_mime_type' => $file_type['type'],
                 'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $file_name ) ),
                 'post_content'   => '',
-                'post_status'    => 'inherit',
+                'post_status'    => 'private',
             ];
 
             $attach_id   = wp_insert_attachment( $attachment, $file_loc );
@@ -171,6 +221,7 @@ class WeForms_Ajax_Upload {
             $delete_token = wp_generate_password( 32, false );
             update_post_meta( $attach_id, '_wpuf_delete_token', $delete_token );
             weforms_register_uploaded_attachment( $attach_id );
+            WeForms_Upload_Protection::protect( $attach_id );
 
             return ['success' => true, 'attach_id' => $attach_id];
         }
