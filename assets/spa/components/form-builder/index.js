@@ -206,7 +206,7 @@ weForms.routeComponents.FormEditComponent = {
         },
 
         // save form builder data
-        save_form_builder: function () {
+        save_form_builder: function ( onSaved ) {
             var self = this;
 
             if (_.isFunction(this.validate_form_before_submit) && !this.validate_form_before_submit()) {
@@ -245,6 +245,10 @@ weForms.routeComponents.FormEditComponent = {
                     },500);
 
                     toastr.success(self.i18n.saved_form_data);
+
+                    if ( typeof onSaved === 'function' ) {
+                        onSaved();
+                    }
                 },
 
                 error: function () {
@@ -254,9 +258,9 @@ weForms.routeComponents.FormEditComponent = {
         },
 
 
-        save_settings: function () {
+        save_settings: function ( onSaved ) {
             toastr.options.preventDuplicates = true;
-            this.save_form_builder();
+            this.save_form_builder( onSaved );
         },
 
         shareForm: function( site_url, post ) {
@@ -265,7 +269,18 @@ weForms.routeComponents.FormEditComponent = {
 
             if( self.settings.sharing_on === 'on'){
 
-                var post_link = site_url + '?weforms=' + btoa( self.getSharingHash() + '_' + Math.floor(Date.now() / 1000)  + '_' + post.ID);
+                // The share hash is generated on the server when settings are saved.
+                if ( ! self.settings.sharing_hash ) {
+                    self.save_settings( function () {
+                        if ( self.settings.sharing_hash ) {
+                            self.shareForm( site_url, post );
+                        }
+                    } );
+
+                    return;
+                }
+
+                var post_link = site_url + '?weforms=' + btoa( self.settings.sharing_hash + '_' + Math.floor(Date.now() / 1000)  + '_' + post.ID);
 
                 swal({
                     title: self.i18n.shareYourForm,
@@ -311,36 +326,17 @@ weForms.routeComponents.FormEditComponent = {
 
         enableSharing: function(site_url, post){
 
+            var self = this;
+
             this.settings.sharing_on = 'on';
-            this.save_settings();
-            this.shareForm(site_url, post);
+            this.save_settings( function () {
+                self.shareForm( site_url, post );
+            } );
         },
 
         disableSharing: function(){
             this.settings.sharing_on = false;
             this.save_settings();
-        },
-        getSharingHash: function(){
-
-            if( ! this.settings.sharing_hash ) {
-                this.settings.sharing_hash = this.makeRandomString(8);
-                this.save_settings();
-            }
-
-            return this.settings.sharing_hash;
-        },
-
-        makeRandomString: function(limit) {
-          limit = limit || 8;
-          var text = "";
-          var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-          for (var i = 0; i < limit; i++){
-
-            text += possible.charAt(Math.floor(Math.random() * possible.length));
-          }
-
-          return text;
         },
 
         initSharingClipBoard: function(val) {

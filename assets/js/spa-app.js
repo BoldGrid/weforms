@@ -615,7 +615,7 @@ Generated: 2021-06-08 (1623168583312)
             },
 
             // save form builder data
-            save_form_builder: function save_form_builder() {
+            save_form_builder: function save_form_builder(onSaved) {
                 var self = this;
 
                 if (_.isFunction(this.validate_form_before_submit) && !this.validate_form_before_submit()) {
@@ -641,6 +641,7 @@ Generated: 2021-06-08 (1623168583312)
                     },
 
                     success: function success(response) {
+                        self.$store.state.settings = response.settings;
                         if (response.form_fields) {
                             self.$store.commit('set_form_fields', response.form_fields);
                         }
@@ -653,6 +654,10 @@ Generated: 2021-06-08 (1623168583312)
                         }, 500);
 
                         toastr.success(self.i18n.saved_form_data);
+
+                        if (typeof onSaved === 'function') {
+                            onSaved();
+                        }
                     },
 
                     error: function error() {
@@ -661,9 +666,9 @@ Generated: 2021-06-08 (1623168583312)
                 });
             },
 
-            save_settings: function save_settings() {
+            save_settings: function save_settings(onSaved) {
                 toastr.options.preventDuplicates = true;
-                this.save_form_builder();
+                this.save_form_builder(onSaved);
             },
 
             shareForm: function shareForm(site_url, post) {
@@ -672,7 +677,18 @@ Generated: 2021-06-08 (1623168583312)
 
                 if (self.settings.sharing_on === 'on') {
 
-                    var post_link = site_url + '?weforms=' + btoa(self.getSharingHash() + '_' + Math.floor(Date.now() / 1000) + '_' + post.ID);
+                    // The share hash is generated on the server when settings are saved.
+                    if (!self.settings.sharing_hash) {
+                        self.save_settings(function () {
+                            if (self.settings.sharing_hash) {
+                                self.shareForm(site_url, post);
+                            }
+                        });
+
+                        return;
+                    }
+
+                    var post_link = site_url + '?weforms=' + btoa(self.settings.sharing_hash + '_' + Math.floor(Date.now() / 1000) + '_' + post.ID);
 
                     swal({
                         title: self.i18n.shareYourForm,
@@ -716,36 +732,17 @@ Generated: 2021-06-08 (1623168583312)
 
             enableSharing: function enableSharing(site_url, post) {
 
+                var self = this;
+
                 this.settings.sharing_on = 'on';
-                this.save_settings();
-                this.shareForm(site_url, post);
+                this.save_settings(function () {
+                    self.shareForm(site_url, post);
+                });
             },
 
             disableSharing: function disableSharing() {
                 this.settings.sharing_on = false;
                 this.save_settings();
-            },
-            getSharingHash: function getSharingHash() {
-
-                if (!this.settings.sharing_hash) {
-                    this.settings.sharing_hash = this.makeRandomString(8);
-                    this.save_settings();
-                }
-
-                return this.settings.sharing_hash;
-            },
-
-            makeRandomString: function makeRandomString(limit) {
-                limit = limit || 8;
-                var text = "";
-                var possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-                for (var i = 0; i < limit; i++) {
-
-                    text += possible.charAt(Math.floor(Math.random() * possible.length));
-                }
-
-                return text;
             },
 
             initSharingClipBoard: function initSharingClipBoard(val) {

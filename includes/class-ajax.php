@@ -117,6 +117,8 @@ class WeForms_Ajax {
             $settings = isset( $form_data['wpuf_settings'] ) ? $form_data['wpuf_settings'] : [];
         }
 
+        $settings = $this->set_sharing_hash( $settings, absint( $form_data['wpuf_form_id'] ) );
+
         if ( isset( $post_data['integrations'] ) ) {
             $integrations = (array) json_decode( $post_data['integrations'] );
         }
@@ -149,6 +151,40 @@ class WeForms_Ajax {
                 'settings'    => $settings,
             )
         );
+    }
+
+    /**
+     * Set the form share hash on the server.
+     *
+     * A stored hash is kept as it is, so published share links keep working. When sharing is
+     * turned on and no hash is stored, a new one is generated here. A hash sent by the browser
+     * is never used.
+     *
+     * @since 1.6.31
+     *
+     * @param array $settings Form settings submitted by the form builder.
+     * @param int   $form_id  Form ID.
+     *
+     * @return array Form settings with the server-side share hash.
+     */
+    private function set_sharing_hash( $settings, $form_id ) {
+        if ( ! \is_array( $settings ) ) {
+            return $settings;
+        }
+
+        unset( $settings['sharing_hash'] );
+
+        $stored = \get_post_meta( $form_id, 'wpuf_form_settings', true );
+
+        if ( \is_array( $stored ) && ! empty( $stored['sharing_hash'] ) && \is_string( $stored['sharing_hash'] ) ) {
+            $settings['sharing_hash'] = $stored['sharing_hash'];
+        }
+
+        if ( empty( $settings['sharing_hash'] ) && isset( $settings['sharing_on'] ) && 'on' === $settings['sharing_on'] ) {
+            $settings['sharing_hash'] = \wp_generate_password( 32, false );
+        }
+
+        return $settings;
     }
 
     /**

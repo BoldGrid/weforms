@@ -16,7 +16,6 @@
     <exclude-pattern>*/bin/*</exclude-pattern>
 
     <arg name="report" value="full" />
-    <arg name="report-file" value="phpcs-report.txt" />
     <arg name="warning-severity" value="0" />
 
     <!-- Check all PHP files in directory tree by default. -->

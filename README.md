@@ -4,7 +4,7 @@
 **Requires at least:** 5.0  
 **Requires PHP:** 7.2.5  
 **Tested up to:** 7.2  
-**Stable tag:** 1.6.30  
+**Stable tag:** 1.6.31  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -239,6 +239,11 @@ Please report security bugs found in the source code of the undefined plugin thr
 17. Event registration form displayed on the site
 
 ## Changelog ##
+
+### Version 1.6.31 ( 01 December, 2026 ) ###
+* Security: Patched success messages and form preview content, including prefilled field values, being parsed as shortcodes.
+* Security: Form share links now use a hash issued on the server. Existing share links keep working.
+* Fix: The form builder applies saved settings so the share link is available the first time sharing is turned on.
 
 ### Version 1.6.30 ( 25 November, 2026 ) ###
 * Security: Patched form uploads being able to modify existing media library items.
@@ -663,6 +668,9 @@ Please report security bugs found in the source code of the undefined plugin thr
  * First beta version
 
 ## Upgrade Notice ##
+
+### 1.6.31 ###
+This is a security release. All users are encouraged to update to this version.
 
 ### 1.6.30 ###
 This is a security release. All users are encouraged to update to this version.

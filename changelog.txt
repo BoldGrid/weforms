@@ -1,5 +1,10 @@
 === weForms Changelog ===
 
+= Version 1.6.31 ( 01 December, 2026 ) =
+* Security: Patched success messages and form preview content, including prefilled field values, being parsed as shortcodes.
+* Security: Form share links now use a hash issued on the server. Existing share links keep working.
+* Fix: The form builder applies saved settings so the share link is available the first time sharing is turned on.
+
 = Version 1.6.30 ( 25 November, 2026 ) =
 * Security: Patched form uploads being able to modify existing media library items.
 * Security: Form uploads are now stored in private storage and served through signed links.

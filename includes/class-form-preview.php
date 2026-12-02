@@ -52,9 +52,14 @@ class WeForms_Form_Preview {
                 return;
             }
 
-            if ( !isset( $form_settings['sharing_hash'] ) || $form_settings['sharing_hash'] !== $_hash ) {
-                return;
-            }
+			if (
+				! isset( $form_settings['sharing_hash'] ) ||
+				! \is_string( $form_settings['sharing_hash'] ) ||
+				'' === $form_settings['sharing_hash'] ||
+				! \hash_equals( $form_settings['sharing_hash'], $_hash )
+			) {
+				return;
+			}
 
             $this->is_preview = false;
         } else {
@@ -63,8 +68,14 @@ class WeForms_Form_Preview {
 
         add_action( 'pre_get_posts', array( $this, 'pre_get_posts' ) );
         add_filter( 'the_title', array( $this, 'the_title' ) );
-        add_filter( 'the_content', array( $this, 'the_content' ) );
-        add_filter( 'get_the_excerpt', array( $this, 'the_content' ) );
+		/**
+		 * The form replaces the content after core's do_shortcode pass (priority 11), so
+		 * request text echoed by the form is never parsed as a shortcode. The placeholder
+		 * post content is discarded first so its own shortcodes do not run either.
+		 */
+		\add_filter( 'the_content', '__return_empty_string' );
+		\add_filter( 'the_content', array( $this, 'the_content' ), 12 );
+		\add_filter( 'get_the_excerpt', array( $this, 'the_content' ), 12 );
         add_filter( 'home_template_hierarchy', array( $this, 'use_page_template_hierarchy' ) );
 		add_filter( 'frontpage_template_hierarchy', array( $this, 'use_page_template_hierarchy' ) );
         add_filter( 'post_thumbnail_html', '__return_empty_string' );
