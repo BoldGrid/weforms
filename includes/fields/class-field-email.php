@@ -118,9 +118,13 @@ class WeForms_Form_Field_Email extends WeForms_Form_Field_Text {
             }
         }
 
-        $value = !empty( $args[ $field[ 'name' ] ] ) ? $args[ $field[ 'name' ] ] : '';
+        $value = !empty( $args[ $field[ 'name' ] ] ) ? sanitize_text_field( trim( $args[ $field[ 'name' ] ] ) ) : '';
 
-        return sanitize_text_field( trim( $value ) );
+        if ( '' !== $value && ! is_email( $value ) ) {
+            wp_send_json_error( __( 'Please enter a valid email address.', 'weforms' ) );
+        }
+
+        return $value;
     }
 
     /**
