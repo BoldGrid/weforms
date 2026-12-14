@@ -126,8 +126,7 @@
 
             var js_obj = this;
             var step_number = 0;
-            var $forms = $('form.wpuf-form-add');
-            var progressbar_type = $forms.find(':hidden[name="wpuf_multistep_type"]').first().val();
+            var progressbar_type = $(':hidden[name="wpuf_multistep_type"]').val();
 
             if ( progressbar_type == null ) {
                 return;
@@ -135,41 +134,43 @@
 
             // first fieldset doesn't have prev button,
             // last fieldset doesn't have next button
-            $forms.find('fieldset.wpuf-multistep-fieldset').find('.wpuf-multistep-prev-btn').first().remove();
-            $forms.find('fieldset.wpuf-multistep-fieldset').find('.wpuf-multistep-next-btn').last().remove();
+            $('fieldset.wpuf-multistep-fieldset').find('.wpuf-multistep-prev-btn').first().remove();
+            $('fieldset.wpuf-multistep-fieldset').find('.wpuf-multistep-next-btn').last().remove();
 
             // at first first fieldset will be shown, and others will be hidden
-            $forms.find('.wpuf-form fieldset').removeClass('field-active').first().addClass('field-active');
+            $('.wpuf-form fieldset').removeClass('field-active').first().addClass('field-active');
 
-            if ( progressbar_type == 'progressive' && $forms.find('.wpuf-form .wpuf-multistep-fieldset').length != 0 ) {
+            if ( progressbar_type == 'progressive' && $('.wpuf-form .wpuf-multistep-fieldset').length != 0 ) {
 
-                var firstLegend = $forms.find('fieldset.wpuf-multistep-fieldset legend').first();
-                $forms.find('.wpuf-multistep-progressbar').html('<div class="wpuf-progress-percentage"></div>' );
+                var firstLegend = $('fieldset.wpuf-multistep-fieldset legend').first();
+                $('.wpuf-multistep-progressbar').html('<div class="wpuf-progress-percentage"></div>' );
 
-                var progressbar = $forms.find( ".wpuf-multistep-progressbar" ),
-                    progressLabel = $forms.find( ".wpuf-progress-percentage" );
+                var progressbar = $( ".wpuf-multistep-progressbar" ),
+                    progressLabel = $( ".wpuf-progress-percentage" );
 
-                progressbar.progressbar({
+                $( ".wpuf-multistep-progressbar" ).progressbar({
                     change: function() {
                         progressLabel.text( progressbar.progressbar( "value" ) + "%" );
                     }
                 });
 
-                $forms.find('.wpuf-multistep-fieldset legend').hide();
+                $('.wpuf-multistep-fieldset legend').hide();
 
             } else {
-                $forms.find('.wpuf-form').each(function() {
+                $('.wpuf-form').each(function() {
                     var this_obj = $(this);
                     var progressbar = $('.wpuf-multistep-progressbar', this_obj);
-                    var nav = $('<ul class="wpuf-step-wizard"></ul>');
+                    var nav = '';
 
                     progressbar.addClass('wizard-steps');
+                    nav += '<ul class="wpuf-step-wizard">';
 
                     $('.wpuf-multistep-fieldset', this).each(function(){
-                        nav.append( $('<li>').text( $.trim( $('legend', this).text() ) ) );
+                        nav += '<li>' + $.trim( $('legend', this).text() ) + '</li>';
                         $('legend', this).hide();
                     });
 
+                    nav += '</ul>';
                     progressbar.append( nav );
 
                     $('.wpuf-step-wizard li', progressbar).first().addClass('active-step');

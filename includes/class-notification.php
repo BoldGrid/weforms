@@ -81,10 +81,7 @@ class WeForms_Notification {
     public function send_notification( $notification ) {
         $headers = [];
 
-        $to          = $this->expand_recipient_list( $notification['to'] );
-        if ( '' === $to ) {
-            return;
-        }
+        $to          = $this->replace_tags( $notification['to'] );
 
         $subject     = $this->replace_tags( $notification['subject'] );
         $subject     = static::replace_name_tag( $subject, $this->args['entry_id'] );
@@ -94,13 +91,14 @@ class WeForms_Notification {
         $message     = $this->replace_all_fields( $message );
         $message     = wpautop( $message );
 
-        $fromName    = $this->strip_header_breaks( static::replace_name_tag( $this->replace_tags( $notification['fromName'] ), $this->args['entry_id'] ) );
-        $fromAddress = $this->expand_recipient_list( $notification['fromAddress'] );
-        $replyTo     = $this->expand_recipient_list( $notification['replyTo'] );
-        $cc          = $this->expand_recipient_list( $notification['cc'] );
-        $bcc         = $this->expand_recipient_list( $notification['bcc'] );
+        $fromName    = $this->replace_tags( $notification['fromName'] );
+        $fromName    = static::replace_name_tag( $fromName, $this->args['entry_id'] );
+        $fromAddress = $this->replace_tags( $notification['fromAddress'] );
+        $replyTo     = $this->replace_tags( $notification['replyTo'] );
+        $cc          = $this->replace_tags( $notification['cc'] );
+        $bcc         = $this->replace_tags( $notification['bcc'] );
 
-        if ( is_email( $fromAddress ) ) {
+        if ( $fromName || $fromAddress ) {
             $headers['from'] = [
                 'email' => $fromAddress,
                 'name'  => $fromName,
@@ -519,55 +517,54 @@ class WeForms_Notification {
     public static function replace_field_tags( $text, $entry_id = null ) {
         // Validate data.
         if ( empty( $text ) || !isset( $entry_id ) ) {
-            return $text;
+            return;
         }
 
-        /*
-         * Collect every tag from the original template, then replace them
-         * together. A value inserted for one tag is not scanned for another.
-         */
-        preg_match_all( '/{field:(\w*)}/', $text, $matches_field );
-        preg_match_all( '/{value:(\w*)}/', $text, $matches_value );
-        preg_match_all( '/{product:(\w*)}/', $text, $matches_product );
+        // Users looking for {field:something} or {value:something}, determine which one.
+        $is_field   = preg_match_all( '/{field:(\w*)}/', $text, $matches_field );
+        $is_value   = preg_match_all( '/{value:(\w*)}/', $text, $matches_value );
+        $is_product = preg_match_all( '/{product:(\w*)}/', $text, $matches_product );
 
-        $search  = array();
-        $replace = array();
-
-        if ( ! empty( $matches_field[0] ) ) {
-            foreach ( $matches_field[1] as $index => $meta_key ) {
+        if ( $is_field ) {
+            $meta_keys   = $matches_field[1];
+            // Create an array of meta values to replace.
+            $meta_values = array();
+            foreach ( $meta_keys as $meta_key ) {
                 $meta_value = weforms_get_entry_meta( $entry_id, $meta_key, true );
+                // Array values (checkboxes, multi-selects) must be flattened before replacing.
                 if ( \is_array( $meta_value ) ) {
                     $meta_value = \implode( WeForms::$field_separator, $meta_value );
                 }
-                $search[]  = $matches_field[0][ $index ];
-                $replace[] = self::neutralize_notification_value( $meta_value );
+                // Add values to the array.
+                array_push( $meta_values, $meta_value );
             }
+            // $text may include HTML tags, only replace tag that was matched. Replace all matches.
+            $text = str_replace( $matches_field[0], $meta_values, $text );
         }
-
-        if ( ! empty( $matches_value[0] ) ) {
-            $form = WeForms_Form_Entry::get_form( $entry_id );
-            $form_field_values = ( $form && method_exists( $form, 'get_field_values' ) ) ? $form->get_field_values() : array();
-            foreach ( $matches_value[1] as $index => $meta_key ) {
-                $options    = isset( $form_field_values[ $meta_key ]['options'] ) ? $form_field_values[ $meta_key ]['options'] : array();
-                $meta_value = weforms_get_entry_meta( $entry_id, $meta_key, true );
-                $modified   = is_array( $options ) ? array_search( $meta_value, $options ) : '';
-                if ( is_array( $modified ) ) {
-                    $modified = implode( WeForms::$field_separator, $modified );
+        if ( $is_value ) {
+            $meta_keys       = $matches_value[1];
+            // Create an array of modified values to replace.
+            $modified_values = array();
+            foreach ( $meta_keys as $meta_key ) {
+                $form_field_values  = WeForms_Form_Entry::get_form( $entry_id )->get_field_values()[ $meta_key ]['options'];
+                $meta_value         = weforms_get_entry_meta( $entry_id, $meta_key, true );
+                $modified_value     = array_search( $meta_value, $form_field_values );
+                // Add values to the array.
+                array_push( $modified_values, $modified_value );
+                if ( is_array( $modified_value ) ) {
+                    $modified_value = implode( WeForms::$field_separator, $modified_value );
                 }
-                $search[]  = $matches_value[0][ $index ];
-                $replace[] = self::neutralize_notification_value( $modified );
             }
+            // $text may include HTML tags, only replace tag that was matched.
+            $text = str_replace( $matches_value[0], $modified_values, $text );
         }
-
-        if ( ! empty( $matches_product[0] ) ) {
-            foreach ( $matches_product[1] as $index => $meta_key ) {
-                $search[]  = $matches_product[0][ $index ];
-                $replace[] = self::neutralize_notification_value( self::get_product_tag_value( $entry_id, $meta_key ) );
+        if ( $is_product ) {
+            $modified_values = array();
+            foreach ( $matches_product[1] as $meta_key ) {
+                array_push( $modified_values, self::get_product_tag_value( $entry_id, $meta_key ) );
             }
-        }
-
-        if ( $search ) {
-            $text = str_replace( $search, $replace, $text );
+            // $text may include HTML tags, only replace tag that was matched.
+            $text = str_replace( $matches_product[0], $modified_values, $text );
         }
 
         /**
@@ -664,15 +661,14 @@ class WeForms_Notification {
 
         foreach ( $search as $index => $search_key ) {
             if ( 'first' == $fields[ $index ] ) {
-                $value = isset( $replace[0] ) ? $replace[0] : '';
+                $text = str_replace( $search_key, $replace[0], $text );
             } elseif ( 'middle' == $fields[ $index ] ) {
-                $value = isset( $replace[1] ) ? $replace[1] : '';
+                $text = str_replace( $search_key, $replace[1], $text );
             } elseif ( 'last' == $fields[ $index ] ) {
-                $value = isset( $replace[2] ) ? $replace[2] : '';
+                $text = str_replace( $search_key, $replace[2], $text );
             } else {
-                $value = implode( ' ', $replace );
+                $text = str_replace( $search_key, implode( ' ', $replace ), $text );
             }
-            $text = str_replace( $search_key, self::neutralize_notification_value( $value ), $text );
         }
 
         return $text;
@@ -686,119 +682,36 @@ class WeForms_Notification {
      * @return string
      */
     public static function replace_file_tags( $text, $entry_id ) {
-        $text    = is_string( $text ) ? $text : '';
+        $text    = $text ?? '';
         $pattern = '/{(?:image|file):(\w*)}/';
 
         preg_match_all( $pattern, $text, $matches );
 
-        if ( empty( $matches[0] ) ) {
+        // bail out if nothing found to be replaced
+        if ( !$matches ) {
             return $text;
         }
 
-        $form          = $entry_id ? WeForms_Form_Entry::get_form( $entry_id ) : null;
-        $form_id       = ( $form && ! empty( $form->id ) ) ? (int) $form->id : 0;
-        $upload_fields = $form_id ? weforms_get_upload_fields( $form_id ) : array();
-
         foreach ( $matches[1] as $index => $meta_key ) {
-            $files = array();
+            $meta_value = weforms_get_entry_meta( $entry_id, $meta_key, true );
 
-            if ( isset( $upload_fields[ $meta_key ] ) ) {
-                $meta_value  = weforms_get_entry_meta( $entry_id, $meta_key, true );
-                $attachments = is_array( $meta_value ) ? $meta_value : array( $meta_value );
+            $files       = [];
+            $attachments = is_array( $meta_value ) ? $meta_value : array( $meta_value );
 
-                foreach ( $attachments as $attachment_id ) {
-                    if ( is_array( $attachment_id ) || ! is_scalar( $attachment_id ) ) {
-                        continue;
-                    }
+            foreach ( $attachments as $attachment_id ) {
+                $file_url = WeForms_Upload_Protection::get_notification_url( $attachment_id );
 
-                    $attachment_id = (string) $attachment_id;
-                    if ( ! preg_match( '/^[1-9][0-9]*$/', $attachment_id ) ) {
-                        continue;
-                    }
-
-                    $attachment_id = (int) $attachment_id;
-                    $owner         = (int) get_post_meta( $attachment_id, '_weforms_entry_id', true );
-                    if ( $owner && $owner !== (int) $entry_id ) {
-                        continue;
-                    }
-
-                    if ( ! $owner ) {
-                        $attachment = get_post( $attachment_id );
-                        if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
-                            continue;
-                        }
-                    }
-
-                    $file_url = WeForms_Upload_Protection::get_notification_url( $attachment_id );
-                    if ( $file_url ) {
-                        $files[] = self::neutralize_notification_value( $file_url );
-                    }
+                if ( $file_url ) {
+                    $files[] = $file_url;
                 }
             }
 
-            $text = str_replace( $matches[0][ $index ], implode( ' ', $files ), $text );
+            $files     = implode( ' ', $files );
+
+            $text       = str_replace( $matches[0][$index], $files, $text );
         }
 
         return $text;
-    }
-
-    /**
-     * Remove brace characters so an inserted value cannot be read as another tag.
-     *
-     * @param mixed $value Replacement text.
-     *
-     * @return string
-     */
-    public static function neutralize_notification_value( $value ) {
-        if ( is_array( $value ) || is_object( $value ) || null === $value ) {
-            return '';
-        }
-
-        return str_replace( array( '{', '}' ), '', (string) $value );
-    }
-
-    /**
-     * Strip header line breaks.
-     *
-     * @param mixed $value Header text.
-     *
-     * @return string
-     */
-    protected function strip_header_breaks( $value ) {
-        return trim( str_replace( array( "\r", "\n" ), '', (string) $value ) );
-    }
-
-    /**
-     * Expand a recipient header one address at a time.
-     *
-     * Each comma-separated piece of the original template must become exactly
-     * one email address. A field value that itself contains a comma does not
-     * add another recipient.
-     *
-     * @param string $template Recipient template.
-     *
-     * @return string Comma-separated addresses, or an empty string.
-     */
-    protected function expand_recipient_list( $template ) {
-        $template = $this->strip_header_breaks( $template );
-        if ( '' === $template ) {
-            return '';
-        }
-
-        $emails = array();
-        foreach ( explode( ',', $template ) as $part ) {
-            $part = trim( $part );
-            if ( '' === $part ) {
-                continue;
-            }
-
-            $expanded = trim( $this->strip_header_breaks( $this->replace_tags( $part ) ) );
-            if ( is_email( $expanded ) ) {
-                $emails[] = $expanded;
-            }
-        }
-
-        return implode( ', ', $emails );
     }
 
     /**
@@ -827,10 +740,7 @@ class WeForms_Notification {
      */
     public function replace_tags( $text = '' ) {
         $merge_keys   = array_keys( $this->merge_tags );
-        $merge_values = array();
-        foreach ( array_values( $this->merge_tags ) as $merge_value ) {
-            $merge_values[] = self::neutralize_notification_value( $merge_value );
-        }
+        $merge_values = array_values( $this->merge_tags );
 
         $text         = str_replace( $merge_keys, $merge_values, $text );
         $text         = static::replace_field_tags( $text, $this->args['entry_id'] );
@@ -873,9 +783,6 @@ class WeForms_Notification {
 
         foreach ( $fields as $key => $value ) {
             $field_value = isset( $value[ 'value' ] ) ? $value[ 'value' ] : '';
-            if ( is_string( $field_value ) ) {
-                $field_value = self::neutralize_notification_value( $field_value );
-            }
 
             if ( !$field_value ) {
                 continue; // let's skip empty fields
@@ -894,14 +801,14 @@ class WeForms_Notification {
                     $table .= '<ul>';
 
                     foreach ( $field_value as $value_key ) {
-                        $table .= '<li>' . self::neutralize_notification_value( $value_key ) . '</li>';
+                        $table .= '<li>' . $value_key . '</li>';
                     }
                     $table .= '</ul>';
                 } else {
                     $table .= '&mdash;';
                 }
             } elseif ( in_array( $value['type'], array( 'google_map' ) ) ) {
-                $table .= self::neutralize_notification_value( isset( $field_value['address'] ) ? $field_value['address'] : '' );
+                $table .= $field_value['address'];
             } else {
                 $table .= $field_value;
             }

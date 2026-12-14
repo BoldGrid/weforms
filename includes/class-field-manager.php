@@ -175,8 +175,8 @@ class WeForms_Field_Manager {
                 continue;
             }
 
-            $field = $this->replace_tags( $field, $form_id, $atts );
             $field = $this->dynamic_fields( $field, $form_id, $atts );
+            $field = $this->replace_tags( $field, $form_id, $atts );
             $field_object->render( $field, $form_id );
             $field_object->conditional_logic( $field, $form_id );
         }

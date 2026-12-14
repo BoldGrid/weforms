@@ -1004,13 +1004,6 @@ class WeForms_Ajax {
 
             $value = $entry_fields[ $field['name'] ];
 
-            if ( isset( $field['template'] ) && 'email_address' === $field['template'] && is_string( $value ) && '' !== $value && ! is_email( $value ) ) {
-                wp_send_json( [
-                    'success' => false,
-                    'error'   => __( 'Please enter a valid email address.', 'weforms' ),
-                ] );
-            }
-
             if ( 'single_product' === $field['template'] ) {
                 if ( !$value ) {
                     $value = [];
