@@ -4,13 +4,15 @@ Tags: form builder, contact form, forms, form creator, custom form
 Requires at least: 5.0
 Requires PHP: 7.2.5
 Tested up to: 7.2
-Stable tag: 1.6.31
+Stable tag: 1.6.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The easiest & fastest Contact Form on WordPress. Multiple templates, drag-&-drop live builder, submission listing, reCaptcha & more!
+No longer receiving updates, security patches, or new development. Support for active customers remains through Friday, February 12, 2027.
 
 == Description ==
+weForms will no longer receive updates, security patches, or new development. Existing forms may continue to function, but compatibility with newer versions of WordPress may degrade over time. Most of the plugin may continue to function, but anything that relies on our servers will not continue to work. Support for active customers remains available through Friday, February 12, 2027. On that date, this product and related services will be shut down, and product support will end.
+
 
 =  weForms- The Best Contact Form Builder plugin for WordPress  =
 One of the most important features of a WordPress form plugin is the ability to quickly and easily create a form. That’s why we built our product to be the easiest form builder available.
@@ -239,6 +241,11 @@ Please report security bugs found in the source code of the undefined plugin thr
 17. Event registration form displayed on the site
 
 == Changelog ==
+
+= Version 1.6.32 ( 14 December, 2026 ) =
+* Notice: Added a dismissible admin notice that development and support for this product are ending.
+* Security: Notification tags are expanded from the original template, and file links are limited to that entry's uploads.
+* Security: The success message from the query string is plain text, and multistep titles are inserted as text.
 
 = Version 1.6.31 ( 01 December, 2026 ) =
 * Security: Patched success messages and form preview content, including prefilled field values, being parsed as shortcodes.
@@ -669,6 +676,9 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Upgrade Notice ==
 
+= 1.6.32 =
+This is the final release. This plugin will no longer receive updates, security patches, or new development. Compatibility with newer versions of WordPress may degrade. Support for active customers remains available through Friday, February 12, 2027. On that date, product support will end.
+
 = 1.6.31 =
 This is a security release. All users are encouraged to update to this version.
 
@@ -677,3 +687,4 @@ This is a security release. All users are encouraged to update to this version.
 
 = 1.6.29 =
 This is a security release. All users are encouraged to update to this version.
+

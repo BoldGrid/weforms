@@ -5,7 +5,7 @@
  * Plugin URI: https://weformspro.com/
  * Author: weForms
  * Author URI: https://weformspro.com/
- * Version: 1.6.31
+ * Version: 1.6.32
  * License: GPL2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: weforms
@@ -43,6 +43,12 @@
 // Don't call the file directly.
 defined( 'ABSPATH' ) || die;
 
+
+if ( ! defined( 'WEFORMS_EOL_NOTICE' ) ) {
+	define( 'WEFORMS_EOL_NOTICE', true );
+	require_once dirname( __FILE__ ) . '/includes/class-weforms-eol-notice.php';
+}
+
 /**
  * WeForms class
  *
@@ -55,7 +61,7 @@ final class WeForms {
 	 *
 	 * @var string
 	 */
-	public $version = '1.6.31';
+	public $version = '1.6.32';
 
 	/**
 	 * Form field value seperator
