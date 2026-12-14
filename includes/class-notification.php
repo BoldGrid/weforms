@@ -718,15 +718,13 @@ class WeForms_Notification {
 
                     $attachment_id = (int) $attachment_id;
                     $owner         = (int) get_post_meta( $attachment_id, '_weforms_entry_id', true );
-                    if ( $owner && $owner !== (int) $entry_id ) {
+                    /*
+                     * Insert claims the upload before the notification is sent,
+                     * so a file from this entry already has this meta. An empty
+                     * owner is not this entry's file.
+                     */
+                    if ( ! $entry_id || $owner !== (int) $entry_id ) {
                         continue;
-                    }
-
-                    if ( ! $owner ) {
-                        $attachment = get_post( $attachment_id );
-                        if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
-                            continue;
-                        }
                     }
 
                     $file_url = WeForms_Upload_Protection::get_notification_url( $attachment_id );

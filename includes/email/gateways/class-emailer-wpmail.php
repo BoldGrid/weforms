@@ -25,6 +25,11 @@ class WeForms_Emailer_WPMail implements WeForms_Mailer_Contract {
 
         if ( isset( $headers['from']['email'] ) && is_email( $headers['from']['email'] ) ) {
             $name = isset( $headers['from']['name'] ) ? $this->strip_header_breaks( $headers['from']['name'] ) : '';
+            /*
+             * wp_mail() reads the address from the first "<". A display name
+             * that contains one would replace the configured From address.
+             */
+            $name = str_replace( array( '<', '>' ), '', $name );
             $_headers[] = sprintf( 'From: %s <%s>', $name, $headers['from']['email'] );
         }
 
