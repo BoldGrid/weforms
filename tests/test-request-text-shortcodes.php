@@ -176,7 +176,7 @@ class WeForms_Request_Text_Shortcodes_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The success message keeps post HTML, drops unsafe HTML, and is unslashed.
+	 * The success message is plain text. Markup from the query string is escaped.
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,8 @@ class WeForms_Request_Text_Shortcodes_Test extends WP_UnitTestCase {
 
 		$html = do_shortcode( sprintf( '[weforms id="%d"]', $this->form_id ) );
 
-		$this->assertStringContainsString( 'It\'s <strong>paid</strong>', $html );
+		$this->assertStringContainsString( 'paid', $html );
+		$this->assertStringNotContainsString( '<strong>', $html );
 		$this->assertStringNotContainsString( '<script>', $html );
 	}
 

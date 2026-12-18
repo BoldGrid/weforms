@@ -107,7 +107,7 @@ class WeForms_Frontend_Form {
                 );
             ?>
             <div class="wpuf-success">
-				<?php echo $this->get_request_success_message(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered with wp_kses_post(). ?>
+				<?php echo $this->get_request_success_message(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with esc_html() and bracket encoding in get_request_success_message(). ?>
                 <br>
                 <a href="<?php echo esc_url( $return_to_form ) ?>"><?php esc_html_e( 'Return to form', 'weforms' ); ?></a>
             </div>
@@ -165,9 +165,8 @@ class WeForms_Frontend_Form {
 	/**
 	 * Get the success message passed back in the query string, ready to print.
 	 *
-	 * The message is request text, so it is limited to post HTML and its square
-	 * brackets are encoded; a later shortcode pass over the form output (such as
-	 * core's the_content filter) must not be able to run it.
+	 * The query value is plain text. HTML from the request is escaped so it
+	 * cannot be parsed by the browser or by the multistep script.
 	 *
 	 * @since 1.6.31
 	 *
@@ -178,7 +177,8 @@ class WeForms_Frontend_Form {
 			return '';
 		}
 
-		$message = \wp_kses_post( \wp_unslash( (string) $_GET['success_message'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$message = \sanitize_text_field( \wp_unslash( (string) $_GET['success_message'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$message = \esc_html( $message );
 
 		// Zero-padded: do_shortcode() turns &#91; and &#93; back into brackets on its way out.
 		return \str_replace( array( '[', ']' ), array( '&#091;', '&#093;' ), $message );

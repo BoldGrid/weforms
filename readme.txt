@@ -4,7 +4,7 @@ Tags: form builder, contact form, forms, form creator, custom form
 Requires at least: 5.0
 Requires PHP: 7.2.5
 Tested up to: 7.2
-Stable tag: 1.6.31
+Stable tag: 1.6.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -239,6 +239,10 @@ Please report security bugs found in the source code of the undefined plugin thr
 17. Event registration form displayed on the site
 
 == Changelog ==
+
+= Version 1.6.32 ( 14 December, 2026 ) =
+* Security: Notification tags are expanded from the original template, and file links are limited to that entry's uploads.
+* Security: The success message from the query string is plain text, and multistep titles are inserted as text.
 
 = Version 1.6.31 ( 01 December, 2026 ) =
 * Security: Patched success messages and form preview content, including prefilled field values, being parsed as shortcodes.
@@ -668,6 +672,9 @@ Please report security bugs found in the source code of the undefined plugin thr
  * First beta version
 
 == Upgrade Notice ==
+
+= 1.6.32 =
+This is a security release. All users are encouraged to update to this version.
 
 = 1.6.31 =
 This is a security release. All users are encouraged to update to this version.
