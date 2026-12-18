@@ -107,7 +107,7 @@ class WeForms_Frontend_Form {
                 );
             ?>
             <div class="wpuf-success">
-				<?php echo $this->get_request_success_message(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with esc_html() in get_request_success_message(). ?>
+				<?php echo $this->get_request_success_message(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with esc_html() and bracket encoding in get_request_success_message(). ?>
                 <br>
                 <a href="<?php echo esc_url( $return_to_form ) ?>"><?php esc_html_e( 'Return to form', 'weforms' ); ?></a>
             </div>
@@ -178,8 +178,10 @@ class WeForms_Frontend_Form {
 		}
 
 		$message = \sanitize_text_field( \wp_unslash( (string) $_GET['success_message'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$message = \esc_html( $message );
 
-		return \esc_html( $message );
+		// Zero-padded: do_shortcode() turns &#91; and &#93; back into brackets on its way out.
+		return \str_replace( array( '[', ']' ), array( '&#091;', '&#093;' ), $message );
 	}
 
     /**
