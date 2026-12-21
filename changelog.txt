@@ -1,8 +1,9 @@
 === weForms Changelog ===
 
-= Version 1.6.32 ( 14 December, 2026 ) =
+= Version 1.6.32 ( 21 December, 2026 ) =
 * Security: Notification tags are expanded from the original template, and file links are limited to that entry's uploads.
 * Security: The success message from the query string is plain text, and multistep titles are inserted as text.
+* Security: Frontend scripts now load only for valid, open forms, and multistep selectors are scoped to weForms form containers.
 
 = Version 1.6.31 ( 01 December, 2026 ) =
 * Security: Patched success messages and form preview content, including prefilled field values, being parsed as shortcodes.

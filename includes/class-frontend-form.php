@@ -32,14 +32,9 @@ class WeForms_Frontend_Form {
     public function render_shortcode( $atts, $contents = '' ) {
         extract( shortcode_atts( [ 'id' => 0 ], $atts ) );
 
-        weforms()->scripts->register_frontend();
-        weforms()->scripts->enqueue_frontend();
-
-        ob_start();
-
         $form = weforms()->form->get( $id );
 
-        if ( !$form->id || 'wpuf_contact_form' !== $form->data->post_type ) {
+        if ( ! $form->id || empty( $form->data ) || 'wpuf_contact_form' !== $form->data->post_type ) {
             return $this->show_error( __( 'The form couldn\'t be found.', 'weforms' ) );
         }
 
@@ -48,6 +43,11 @@ class WeForms_Frontend_Form {
         if ( is_wp_error( $is_open ) ) {
             return $this->show_error( $is_open->get_error_message() );
         }
+
+        weforms()->scripts->register_frontend();
+        weforms()->scripts->enqueue_frontend();
+
+        ob_start();
 
         $this->render_form( $form, $atts );
 
@@ -202,7 +202,7 @@ class WeForms_Frontend_Form {
             <?php esc_attr( wp_nonce_field( 'wpuf_form_add' ) ); ?>
 
             <input type="hidden" name="form_id" value="<?php echo esc_attr( $form_id ); ?>">
-            <input type="hidden" name="page_id" value="<?php echo get_the_ID(); ?>">
+            <input type="hidden" name="page_id" value="<?php echo esc_attr( get_the_ID() ); ?>">
             <input type="hidden" name="action" value="weforms_frontend_submit">
 
             <?php
